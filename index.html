@@ -586,9 +586,12 @@
   .layoutBox { width: min(760px, 100%); }
   .layoutPick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
   @media (max-width: 560px) { .layoutPick { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 561px) { .layoutPick { grid-auto-flow: column; grid-template-rows: repeat(2, auto); } }
   .layoutPick button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
   .layoutPick button:hover, .layoutPick button:active { border-color: var(--text); transform: translateY(-2px); }
-  .layoutPick canvas { height: 150px; width: auto; max-width: 100%; box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 2px; }
+  #cancelFramePick { margin-top: 12px; }
+  .layoutPick button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  .layoutPick canvas { height: clamp(95px, 19vh, 170px); width: auto; max-width: 100%; box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 2px; }
   .layoutPick b { font-size: 16px; }
   .layoutPick em { font-style: normal; font-size: 12.5px; color: var(--muted); }
   /* 촬영 단계: 프레임 디자인은 숨기고 고른 크기만 */
@@ -643,7 +646,7 @@
     <aside class="settings" aria-label="촬영 설정">
       <div class="group frameGroup">
         <div class="ghead"><h2>프레임</h2><button class="chip" id="toEditor" style="border:0;cursor:pointer">직접 만들기 →</button></div>
-        <div class="sizeNow" id="sizeNow"><b id="sizeName">세로 4컷</b><button class="btn sm" id="relayoutBtn">크기 바꾸기</button></div>
+        <div class="sizeNow" id="sizeNow"><b id="sizeName">세로 4컷</b><button class="btn sm" id="relayoutBtn">프레임 바꾸기</button></div>
         <div class="framepick" id="framePick"></div>
       </div>
 
@@ -700,7 +703,7 @@
       <p id="resultLead">저장하거나 바로 인쇄해서 나눠 가지세요.</p>
       <div class="row" id="outBtns"></div>
       <p class="idleNote" id="idleNote" hidden></p>
-      <p class="hint" id="printHint" style="margin-top:16px"><b>프린터: Canon SELPHY CP1500 (엽서 크기 용지)</b><br>PC: <b>인쇄 · 4×6에 2장</b> → 프린터 <b>Canon SELPHY CP1500</b>, 용지 <b>엽서(100×148mm)</b>, <b>테두리 없음</b>, 배율 <b>100%(실제 크기)</b><br>아이패드·아이폰: <b>공유·저장</b> → <b>프린트</b>(AirPrint) → SELPHY CP1500<br>안드로이드: <b>파일로 저장</b> → 갤러리에서 <b>인쇄</b>(Mopria) 또는 <b>Canon SELPHY</b> 앱</p>
+      <p class="hint" id="printHint" style="margin-top:16px"><b>프린터: Canon SELPHY CP1500 (엽서 크기 용지)</b><br>PC: <b>인쇄 · 4×6</b> → 프린터 <b>Canon SELPHY CP1500</b>, 용지 <b>엽서(100×148mm)</b>, <b>테두리 없음</b>, 배율 <b>100%(실제 크기)</b><br>아이패드·아이폰: <b>공유·저장</b> → <b>프린트</b>(AirPrint) → SELPHY CP1500<br>안드로이드: <b>파일로 저장</b> → 갤러리에서 <b>인쇄</b>(Mopria) 또는 <b>Canon SELPHY</b> 앱</p>
     </div>
   </section>
 </section>
@@ -905,7 +908,7 @@
 <div class="lpRing" id="lpRing"></div>
 <nav class="limitBar flowBar" id="flowBar" hidden aria-label="단계 이동">
   <span class="fbTag">선생님 모드 · 단계 이동</span>
-  <button data-go="size">① 크기</button><button data-go="shoot">② 촬영</button><button data-go="pick">③ 사진 고르기</button><button data-go="decor">④ 꾸미기</button><button data-go="print">⑤ 인쇄</button>
+  <button data-go="size">① 프레임</button><button data-go="shoot">② 촬영</button><button data-go="pick">③ 사진 고르기</button><button data-go="decor">④ 꾸미기</button><button data-go="print">⑤ 인쇄</button>
   <button data-go="reset" class="fbReset">처음으로</button>
 </nav>
 <div class="limitBar" id="limitPill" hidden aria-live="polite">
@@ -915,7 +918,7 @@
 </div>
 
 <!-- 개인정보 수집·이용 동의 -->
-<div class="modal gate" id="consentModal">
+<div class="modal gate" id="consentModal" hidden>
   <div class="modalBox gateBox" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
     <span class="chip">시작하기 전에</span>
     <h2 id="consentTitle">개인정보(사진) 수집·이용 동의</h2>
@@ -952,10 +955,10 @@
 <!-- 1단계: 사진 크기 고르기 -->
 <div class="modal gate" id="layoutModal" hidden>
   <div class="modalBox gateBox layoutBox" role="dialog" aria-modal="true" aria-labelledby="layoutTitle">
-    <span class="chip">1단계 · 크기 고르기</span>
-    <h2 id="layoutTitle">어떤 크기로 찍을까요?</h2>
-    <p>고른 크기에 맞춰 사진을 찍고, 찍은 다음에 내 사진으로 프레임을 꾸며요.</p>
+    <h2 id="layoutTitle">어떤 프레임으로 찍을까요?</h2>
+    <p>마음에 드는 디자인과 컷 수를 골라 주세요.</p>
     <div class="layoutPick" id="layoutPick"></div>
+    <button class="btn" id="cancelFramePick" hidden>기존 촬영으로 돌아가기</button>
   </div>
 </div>
 
@@ -966,7 +969,7 @@
       <div class="guideIcon">👋</div>
       <h2>이렇게 진행돼요</h2>
       <ol>
-        <li><b>크기 고르기</b> · 세로 4컷, 2×2 같은 사진 크기</li>
+        <li><b>프레임 고르기</b> · 세 가지 디자인의 네컷 또는 폴라로이드</li>
         <li><b>찍기</b> · 고른 크기대로 촬영 <span class="time">3분</span></li>
         <li><b>꾸미기</b> · 내 사진으로 프레임·필터 고르고 직접 꾸미기 <span class="time">3분</span></li>
         <li><b>인쇄</b> · 완성된 사진 뽑기</li>
@@ -978,12 +981,12 @@
       <div class="guideIcon">📸</div>
       <h2>찍기</h2>
       <ol>
-        <li>처음에 고른 <b>크기</b>대로 찍어요. 찍기 전에는 오른쪽 <b>크기 바꾸기</b>로 바꿀 수 있어요.</li>
+        <li>처음에 고른 <b>프레임</b>으로 찍어요. 찍기 전에는 오른쪽 <b>프레임 바꾸기</b>로 바꿀 수 있어요.</li>
         <li><b>배경 바꾸기</b>는 찍기 전에만 돼요.</li>
         <li><b>촬영 시작</b>을 누르면 숫자를 세고 한 컷씩 찍어요.</li>
-        <li>칸 수보다 <b>2장 더</b> 찍어요. 다 찍으면 마음에 드는 사진만 골라요.</li>
+        <li>네컷은 <b>네 장</b>, 폴라로이드는 <b>한 장</b> 찍어요.</li>
         <li>마음에 안 드는 컷은 아래 <b>작은 사진</b>을 눌러 그 컷만 다시 찍어요.</li>
-        <li>다 찍으면 버튼이 <b>고르고 프레임 꾸미기 →</b>로 바뀌어요. 눌러서 사진을 고르고 꾸미러 가요.</li>
+        <li>다 찍으면 <b>프레임 꾸미기 →</b>를 눌러요.</li>
       </ol>
       <p><span class="time">3분</span> 시간이 끝나면 남은 컷을 바로 찍고 꾸미기로 넘어가요.</p>
     </div>
@@ -1003,7 +1006,7 @@
       <div class="guideIcon">🖨️</div>
       <h2>인쇄</h2>
       <ol>
-        <li>완성된 사진 옆의 <b>인쇄</b> 버튼을 눌러요. (세로 긴 네컷은 <b>인쇄 · 4×6에 2장</b>)</li>
+        <li>완성된 사진 옆의 <b>인쇄</b> 버튼을 눌러요.</li>
         <li>인쇄 창에서 프린터가 <b>SELPHY CP1500</b>인지 확인하고 <b>인쇄</b>를 눌러요.</li>
         <li>사진이 나오면 가져가고 <b>다음 사람 →</b>을 눌러 주세요. 내 사진은 화면에서 지워져요.</li>
       </ol>
@@ -1614,7 +1617,21 @@ const pngFrame = (layout, name, file, slots) => T(layout, name, (f) => {
 const GRID4 = [{ x: 50, y: 47, w: 540, h: 735 }, { x: 609, y: 47, w: 540, h: 735 }, { x: 50, y: 804, w: 540, h: 738 }, { x: 609, y: 804, w: 540, h: 738 }];
 const shp = (p) => ({ id: uid(), type: "shape", shape: "heart", w: 120, h: 120, fill: "#ff8fab", fillOn: true, strokeW: 0, strokeC: "#ffffff", rot: 0, opacity: 1, ...p });
 
+const BOOTH_FRAMES = [
+  ["christmas-tree", "크리스마스 트리"],
+  ["owl-post", "마법학교 부엉이 우편"],
+  ["strawberry-club", "딸기 리본 고양이"],
+].flatMap(([file, theme]) => [
+  ["2x2", "grid", "2×2 네컷"],
+  ["1x1", "polaroid", "폴라로이드"],
+].map(([layout, variant, format]) => {
+  const frame = pngFrame(layout, theme + " · " + format, file + "-" + variant, computeSlots(newFrame(layout)));
+  frame.theme = theme;
+  return frame;
+}));
+
 const TEMPLATES = [
+  ...BOOTH_FRAMES,
   pngFrame("1x1", "가정교육과", "hed", [{ x: 70, y: 150, w: 1060, h: 1260 }]),
   pngFrame("2x2", "T1 롤드컵 화이팅", "t1", GRID4),
   pngFrame("2x2", "삼성 우승", "lions", GRID4),
@@ -1703,9 +1720,7 @@ const video = $("video");
 // 한 사람의 진행 단계: free(선생님) · gate(동의·안내) → shoot(촬영 3분) → decor(꾸미기 3분) → print(인쇄)
 const sess = { phase: "free", photos: null };
 // 찍은 사진을 프레임 칸 수에 맞춰 나눠 담기 (칸이 더 많으면 처음 사진부터 다시)
-// 학생 흐름에서는 칸 수보다 EXTRA장 더 찍고, 촬영이 끝나면 칸 수만큼 골라요
-const EXTRA = 2;
-const shotCount = (f) => computeSlots(f).length + (sess.phase === "free" ? 0 : EXTRA);
+
 const filledCount = () => booth.shots.filter(Boolean).length;
 const fitPhotos = (f) => Array.from({ length: computeSlots(f).length }, (_, i) => sess.photos[i % sess.photos.length]);
 
@@ -1714,7 +1729,7 @@ function boothSetFrame(f) {
   store.set("m4c.boothFrame", booth.frame);
   const slots = computeSlots(booth.frame);
   // 꾸미기 단계에서는 프레임을 바꿔도 찍은 사진을 그대로 씀
-  booth.shots = sess.photos ? fitPhotos(booth.frame) : Array(shotCount(booth.frame)).fill(null);
+  booth.shots = sess.photos ? fitPhotos(booth.frame) : Array(slots.length).fill(null);
   const s = slotBox(booth.frame, slots[0]);
   $("stage").style.setProperty("--ar", (s.w / s.h).toFixed(4));
   setStartLabel();
@@ -1735,12 +1750,10 @@ function capTile(name, kind) {
 }
 function renderFramePick() {
   const box = $("framePick"); box.innerHTML = "";
-  let list = allFrames();
-  const draft = store.get("m4c.draft", null);
-  if (draft) list.unshift({ ...draft, _draft: true });
+  let list = BOOTH_FRAMES;
   // 꾸미기·인쇄 단계: 찍은 크기와 같은 프레임만, 내 사진을 넣어서 보여 줌
   const mine = !!sess.photos;
-  if (mine) list = [{ ...newFrame(sess.layout), id: "plain-" + sess.layout, name: "기본 흰색" }, ...list.filter((f) => f.layout === sess.layout)];
+  if (mine) list = list.filter((f) => f.layout === sess.layout);
   list.forEach((f, i) => {
     const b = document.createElement("button");
     const on = booth.frame && (booth.frame.id === f.id) && !!booth.frame._draft === !!f._draft;
@@ -1753,16 +1766,23 @@ function renderFramePick() {
   });
 }
 
+let cameraRequest = 0;
 async function startCamera(deviceId) {
+  if (!consentGiven) return;
+  const request = ++cameraRequest;
   if (booth.stream) booth.stream.getTracks().forEach((t) => t.stop());
   $("msg").hidden = false; $("msg").textContent = "카메라를 켜는 중…";
   try {
     const v = deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { facingMode: booth.facing, width: { ideal: 1920 }, height: { ideal: 1080 } };
-    booth.stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
-    video.srcObject = booth.stream; await video.play();
+    const stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+    if (request !== cameraRequest || !consentGiven) { stream.getTracks().forEach((track) => track.stop()); return; }
+    booth.stream = stream; video.srcObject = stream; await video.play();
+    if (request !== cameraRequest) return;
+    refreshLive();
     $("msg").hidden = true; $("startBtn").disabled = false;
     await listCameras();
   } catch (e) {
+    if (request !== cameraRequest) return;
     console.error(e);
     $("msg").textContent = "카메라를 열 수 없어요. 권한을 허용했는지, 다른 프로그램이 카메라를 쓰고 있지 않은지 확인해 주세요. (" + e.name + ")";
     $("startBtn").disabled = true;
@@ -1988,7 +2008,18 @@ function renderOutButtons() {
   const box = $("outBtns"); box.innerHTML = "";
   const add = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = label; b.onclick = fn; box.appendChild(b); };
   // 촬영·꾸미기 단계에는 다음 단계로 가는 버튼만
-  if (sess.phase === "shoot") { add(deckLabel(), "primary", () => finishShoot(true)); return; }
+  if (sess.phase === "shoot") {
+    add("저장·인쇄로 →", "primary", () => {
+      if (booth.busy || !booth.shots.every(Boolean)) return;
+      sess.raw = booth.shots.slice();
+      sess.photos = booth.shots.slice();
+      sess.layout = booth.frame.layout;
+      setPhase("print"); compose(); kioskArm();
+      $("heroResult").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    add(deckLabel(), "", () => finishShoot(true));
+    return;
+  }
   if (sess.phase === "decor") { add("다 꾸몄어요 · 인쇄하기 →", "primary", () => finishDecor(false)); add("✏️ 프레임 직접 꾸미기", "makeBig", () => switchTab("editor")); return; }
   const name = `네컷_${Date.now()}.png`, share = canShareFiles();
   if (share) add("공유·저장", "primary", () => shareCanvas(booth.resultCanvas, name));
@@ -2615,7 +2646,8 @@ function refreshLeftPanel() {
       break;
     }
     case "tpl": {
-      const layouts = { all: "전체", ...Object.fromEntries(Object.entries(LAYOUTS).map(([k, v]) => [k, v.name])) };
+      const decorating = sess.phase === "decor";
+      const layouts = decorating ? { [sess.layout]: LAYOUTS[sess.layout].name } : { all: "전체", ...Object.fromEntries(Object.entries(LAYOUTS).map(([k, v]) => [k, v.name])) };
       p.innerHTML = `<h2>템플릿</h2><p class="hint">고르면 지금 캔버스가 바뀌어요. 실행 취소로 되돌릴 수 있어요.</p>
         <div class="seg" id="tplFilter" style="margin:8px 0">${Object.entries(layouts).map(([k, v]) => `<button class="btn sm" data-v="${k}" aria-pressed="${ed.tplLayoutFilter === k}">${v}</button>`).join("")}</div>
         <div class="tilegrid" id="tplGrid"></div>
@@ -2631,7 +2663,7 @@ function refreshLeftPanel() {
           <p class="hint">위에 스티커나 글자를 더 붙일 수도 있어요. 사진은 빈자리 모양대로 보여요.</p>
         </details>`;
       const grid = $("tplGrid");
-      TEMPLATES.filter((t) => ed.tplLayoutFilter === "all" || t.layout === ed.tplLayoutFilter).forEach((t) => {
+      (decorating ? BOOTH_FRAMES.filter((t) => t.layout === sess.layout) : TEMPLATES.filter((t) => ed.tplLayoutFilter === "all" || t.layout === ed.tplLayoutFilter)).forEach((t) => {
         const b = document.createElement("button"); b.className = "tile";
         b.append(artTile(frameThumb(t, 96, { sample: true }), TEMPLATES.indexOf(t)), capTile(t.name, LAYOUTS[t.layout].sub));
         b.onclick = () => { const keep = ed.frame; ed.frame = clone(t); ed.frame.id = keep.id; ed.sel = null; $("edName").value = ed.frame.name; commit(); sizeCanvas(); refreshAll(); toast(`'${t.name}' 템플릿을 적용했어요`); };
@@ -3453,6 +3485,14 @@ function setKiosk(on) {
 // 결과를 지우고 처음 상태로: 앞 학생 사진이 다음 학생에게 보이지 않게
 function nextPerson(auto, quiet) {
   if (booth.busy) return;
+  consentGiven = false;
+  cameraRequest++;
+  if (booth.stream) {
+    booth.stream.getTracks().forEach((track) => track.stop());
+    booth.stream = null;
+    video.srcObject = null;
+    stopLive();
+  }
   resetSession();
   clearInterval(kiosk.timer); kiosk.timer = null; $("idleNote").hidden = true;
   booth.shots = booth.shots.map(() => null);
@@ -3469,8 +3509,8 @@ function nextPerson(auto, quiet) {
   switchTab("booth"); setBoothControls(true);
   renderThumbs();
   window.scrollTo({ top: 0, behavior: "smooth" });
+  openLayout();
   if (quiet) { toast("처음으로 돌아왔어요. 사진은 지웠어요."); return; }
-  openConsent();
   toast(auto ? "한동안 아무도 없어서 처음 화면으로 돌아왔어요." : "다음 친구 차례예요! 앞 사람 사진은 화면에서 지웠어요.");
 }
 // 학생 모드에서 찍은 사진이 남아 있으면, 아무도 안 만질 때 시간을 세다가 자동으로 넘김
@@ -3498,7 +3538,7 @@ function openPin(mode) {
   pin.mode = mode; pin.setting = mode === "lock" && !has;
   $("pinTitle").textContent = mode === "lock" ? "학생 모드 켜기" : "학생 모드 끄기";
   $("pinDesc").innerHTML = mode === "lock"
-    ? "학생은 <b>촬영 화면만</b> 쓸 수 있어요. 프레임·필터 만들기와 카메라 설정이 숨겨지고, 지금 고른 프레임·필터·배경이 학생마다 처음 상태가 돼요." +
+    ? "학생은 <b>촬영 화면만</b> 쓸 수 있어요. 프레임·필터 만들기와 카메라 설정이 숨겨지고, 학생마다 프레임을 고르고, 필터와 배경은 선생님 설정으로 시작해요." +
       (has ? "" : "<br><br>끌 때 쓸 <b>선생님 비밀번호</b>를 정해 주세요. 잊으면 되찾을 수 없으니 따로 적어 두세요.")
     : "선생님 비밀번호를 입력하세요.";
   $("pinOk").textContent = mode === "lock" ? "켜기" : "끄기";
@@ -3543,6 +3583,7 @@ $("lockBtn").onclick = () => openPin(kiosk.on ? "unlock" : "lock");
 const LIMIT = { shoot: 3 * 60, decor: 3 * 60 };
 function resetSession() {
   if ($("pickModal")) $("pickModal").hidden = true;
+  sess.raw = null;
   Object.assign(sess, { phase: kiosk.on ? "gate" : "free", shootLeft: LIMIT.shoot, decorLeft: LIMIT.decor, photos: null, shootEnding: false });
   document.body.dataset.phase = sess.phase;
   updateLimitPill(); updatePhaseUI();
@@ -3553,7 +3594,7 @@ function updatePhaseUI() {
   $("toDecorBtn").hidden = true;   // 촬영 시작 버튼이 다 찍으면 '고르고 프레임 꾸미기'로 바뀌어 대신함
   setStartLabel();
   $("useBtn").textContent = p === "decor" ? "이 프레임으로 완성 →" : "이 프레임으로 촬영 →";
-  $("resultLead").textContent = p === "shoot" ? "마음에 안 드는 컷은 위의 작은 사진을 눌러 다시 찍을 수 있어요. 다 찍었으면 사진을 고르고 꾸미러 가요!"
+  $("resultLead").textContent = p === "shoot" ? "마음에 안 드는 컷은 위의 작은 사진을 눌러 다시 찍을 수 있어요. 완성된 사진을 바로 저장하거나 프레임을 더 꾸며 보세요."
     : p === "decor" ? "오른쪽에서 프레임·필터를 바꾸거나, 노란 버튼으로 프레임을 직접 꾸며 보세요."
     : "저장하거나 바로 인쇄해서 나눠 가지세요.";
   $("printHint").hidden = p === "shoot" || p === "decor";
@@ -3696,7 +3737,7 @@ setInterval(() => {
 }, 1000);
 
 // 개인정보 동의 창: 체크해야 시작 버튼이 켜져요
-let camStarted = false;
+let consentGiven = false;
 function openConsent() {
   $("consentChk").checked = false; $("consentOk").disabled = true; $("consentErr").textContent = "";
   $("guideModal").hidden = true; $("consentModal").hidden = false; updateLimitPill();
@@ -3707,8 +3748,9 @@ $("consentNo").onclick = () => { $("consentChk").checked = false; $("consentOk")
 $("consentOk").onclick = () => {
   if (!$("consentChk").checked) return;
   $("consentModal").hidden = true;
-  if (!camStarted && navigator.mediaDevices?.getUserMedia) { camStarted = true; startCamera(); }
-  openGuide();
+  consentGiven = true;
+  setPhase("shoot");
+  if (navigator.mediaDevices?.getUserMedia) startCamera();
 };
 
 // 사용법 안내: 넘기면서 보기
@@ -3722,35 +3764,55 @@ function showGuide(i) {
   $("guideSkip").style.visibility = guide.i === guide.n - 1 ? "hidden" : "visible";
 }
 function openGuide() { showGuide(0); $("guideModal").hidden = false; updateLimitPill(); }
-function closeGuide() { $("guideModal").hidden = true; if (sess.phase === "gate") openLayout(); updateLimitPill(); }
-// 1단계: 크기 고르기 (선생님이 정해 둔 프레임이 같은 크기면 그걸로, 아니면 그 크기의 첫 프레임)
+function closeGuide() { $("guideModal").hidden = true; updateLimitPill(); }
+// 선택 카드와 저장 파일은 같은 프레임과 사진 좌표로 그린다.
 function openLayout() {
-  const box = $("layoutPick"); box.innerHTML = "";
-  for (const [key, L] of Object.entries(LAYOUTS)) {
+  const box = $("layoutPick");
+  box.replaceChildren();
+  if (!consentGiven) $("consentModal").hidden = true;
+  for (const f of BOOTH_FRAMES) {
     const b = document.createElement("button");
-    b.append(frameThumb(newFrame(key), 150, { sample: true }));
-    b.insertAdjacentHTML("beforeend", `<b>${esc(L.name)}</b><em>${L.cols * L.rows}컷 · ${esc(L.sub)}</em>`);
-    b.onclick = () => chooseLayout(key);
+    const name = document.createElement("b"), format = document.createElement("em");
+    name.textContent = f.theme;
+    format.textContent = f.layout === "2x2" ? "2×2 네컷 · 4장" : "폴라로이드 · 1장";
+    const preview = frameThumb(f, 170, { sample: true });
+    b.append(preview, name, format);
+    const overlay = assets.get(f.elements[0].src);
+    b.disabled = !overlay._ok;
+    if (b.disabled) {
+      overlay.decode().then(() => {
+        if (!b.isConnected) return;
+        overlay._ok = true;
+        preview.replaceWith(frameThumb(f, 170, { sample: true }));
+        b.disabled = false;
+      }).catch(() => {
+        format.textContent = "불러오기 실패 · 새로고침해 주세요";
+      });
+    }
+    b.onclick = () => chooseFrame(f);
     box.appendChild(b);
   }
-  $("layoutModal").hidden = false; updateLimitPill();
+  $("cancelFramePick").hidden = !consentGiven;
+  $("layoutModal").hidden = false;
+  updateLimitPill();
 }
-function chooseLayout(key) {
-  $("layoutModal").hidden = true;
-  const d = kiosk.on && kiosk.defaults;
-  const def = d && (d.draft ? store.get("m4c.draft", null) : allFrames().find((x) => x.id === d.frameId));
-  const f = def?.layout === key ? (d.draft ? { ...def, _draft: true } : def) : allFrames().find((x) => x.layout === key) || { ...newFrame(key), name: "기본 흰색" };
-  if (!kiosk.on) { sess.photos = null; sess.raw = null; setPhase("shoot"); }
+$("cancelFramePick").onclick = () => { $("layoutModal").hidden = true; updateLimitPill(); };
+function chooseFrame(f) {
+  if (booth.busy) return;
+  if (booth.shots.some(Boolean) && !confirm("찍은 사진을 지우고 이 프레임으로 다시 시작할까요?")) return;
+  if (!$("editor").hidden) switchTab("booth");
+  sess.photos = null;
+  sess.raw = null;
+  sess.shootEnding = false;
   boothSetFrame(f);
-  $("sizeName").textContent = `${LAYOUTS[key].name} · ${LAYOUTS[key].sub}`;
-  if (sess.phase === "gate") setPhase("shoot"); else updateLimitPill();
-  if (!kiosk.on) { switchTab("booth"); window.scrollTo(0, 0); }
-  toast(`${LAYOUTS[key].name}로 찍어요. 촬영 시작을 눌러 주세요!`);
+  $("sizeName").textContent = f.name;
+  $("layoutModal").hidden = true;
+  if (consentGiven) setPhase("shoot");
+  else openConsent();
+  window.scrollTo(0, 0);
 }
 $("relayoutBtn").onclick = () => {
-  if (sess.phase !== "shoot" || booth.busy) return;
-  if (booth.shots.some(Boolean)) { toast("이미 찍기 시작해서 크기를 바꿀 수 없어요. 처음부터를 누르면 바꿀 수 있어요."); return; }
-  openLayout();
+  if (!booth.busy && sess.phase === "shoot") openLayout();
 };
 $("guidePrev").onclick = () => showGuide(guide.i - 1);
 $("guideNext").onclick = () => (guide.i === guide.n - 1 ? closeGuide() : showGuide(guide.i + 1));
@@ -3769,7 +3831,7 @@ document.addEventListener("keydown", (e) => {
     if (Math.abs(dx) > 50) dx < 0 ? (guide.i < guide.n - 1 && showGuide(guide.i + 1)) : showGuide(guide.i - 1); }); }
 resetSession();
 
-/* 선생님 모드 단계 이동: ① 크기 ② 촬영 ③ 사진 고르기 ④ 꾸미기 ⑤ 인쇄, 아무 순서로나 */
+/* 선생님 모드 단계 이동: ① 프레임 ② 촬영 ③ 사진 고르기 ④ 꾸미기 ⑤ 인쇄, 아무 순서로나 */
 function updateFlowBar() {
   const p = sess.phase;
   const cur = p === "decor" ? "decor" : p === "print" ? "print" : !$("booth").hidden ? "shoot" : "";
@@ -3801,7 +3863,7 @@ function flowGo(k) {
     window.scrollTo(0, 0); return;
   }
   if (k === "print") {
-    if (!sess.photos) return toast("먼저 사진을 찍고 골라 주세요.");
+    if (!sess.photos) return toast("먼저 사진을 찍어 주세요.");
     if (sess.phase === "decor") return finishDecor(false);
     setPhase("print"); switchTab("booth"); compose();
     $("heroResult").closest(".hero").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3839,12 +3901,13 @@ onAssetLoad = () => { clearTimeout(assetTimer); assetTimer = setTimeout(() => { 
 
 const DEFAULT_TPL = TEMPLATES.find((t) => t.id === "tpl-클래식 화이트") || TEMPLATES[0];
 loadIntoEditor(store.get("m4c.draft", null) || DEFAULT_TPL);
-boothSetFrame(store.get("m4c.boothFrame", null) || DEFAULT_TPL);
+boothSetFrame(BOOTH_FRAMES[0]);
 renderBgPick();
 { const id = store.get("m4c.boothFilter", "none"); booth.filter = clone(allFilters().find((f) => f.id === id) || PRESET_FILTERS[0]); renderFilterPick(); refreshLive(); }
 loadFonts();
 // 새로고침해도 학생 모드는 그대로
 { const k = store.get("m4c.kiosk", null); if (k) { kiosk.idle = k.idle ?? 90; if (k.on) { kiosk.defaults = k; applyKiosk(true); } } resetSession(); }
+openLayout();
 // 홈 화면 앱·오프라인 사용 (웹 주소로 열었을 때만)
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").then((reg) => {
