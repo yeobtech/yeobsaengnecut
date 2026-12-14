@@ -101,19 +101,25 @@
     position: relative; background: #000; border-radius: 10px; overflow: hidden;
     aspect-ratio: var(--ar, 4/3); width: min(100%, calc(62vh * var(--ar, 1.333))); margin: 0 auto;
   }
+  @supports not (aspect-ratio: 1) {
+    .stage { max-width: calc(62vh * var(--ar, 1.333)); }
+    .stage::before { content: ""; display: block; padding-top: calc(100% / var(--ar, 1.333)); }
+    .stage video { position: absolute; top: 0; left: 0; }
+    .thumb { min-height: 48px; }
+  }
   .stage video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .stage .mirror { transform: scaleX(-1); }
-  .stage #liveCanvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stage #liveCanvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .bgpick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .bgpick button { padding: 4px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .bgpick button[aria-pressed=true] { border-color: var(--accent); }
   .bgpick .sw { width: 100%; aspect-ratio: 1; border-radius: 6px; display: grid; place-items: center; font-size: 20px; overflow: hidden; background: var(--soft); }
   .bgpick .sw canvas { width: 100%; height: 100%; display: block; }
-  .stage .count { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(26vw, 170px); font-weight: 800; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.5); pointer-events: none; }
-  .stage .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .stage .count { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; font-size: min(26vw, 170px); font-weight: 800; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.5); pointer-events: none; }
+  .stage .flash { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s; }
   .stage .flash.on { opacity: .9; transition: none; }
   .stage .shotno { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.55); color: #fff; padding: 4px 10px; border-radius: 99px; font-size: 13px; }
-  .stage .msg { position: absolute; inset: 0; display: grid; place-items: center; color: #ddd; padding: 20px; text-align: center; }
+  .stage .msg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; color: #ddd; padding: 20px; text-align: center; }
   .thumbs { display: grid; gap: 8px; margin-top: 12px; }
   .thumb { border-radius: 8px; border: 2px dashed var(--line); background: var(--bg); display: grid; place-items: center; color: var(--muted); overflow: hidden; cursor: pointer; padding: 0; position: relative; }
   .thumb canvas { width: 100%; height: 100%; display: block; }
@@ -233,7 +239,7 @@
   .hint a { color: var(--accent); }
 
   /* 배경 지우기 창 */
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: grid; place-items: center; z-index: 40; padding: 16px; }
+  .modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.5); display: grid; place-items: center; z-index: 40; padding: 16px; }
   .modalBox { background: var(--panel); border-radius: 16px; padding: 18px; width: min(1000px, 100%); max-height: calc(100vh - 32px); overflow: auto; }
   .bgrMain { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; margin-top: 10px; }
   @media (max-width: 760px) { .bgrMain { grid-template-columns: 1fr; } }
@@ -245,7 +251,7 @@
   .bgrStage.pink { background-image: none; background-color: #ff8fab; }
   #bgrCanvas { max-width: 100%; max-height: 62vh; display: block; touch-action: none; cursor: crosshair; }
   .modalFoot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
-  .dropHint { position: fixed; inset: 0; background: rgba(232,84,107,.18); border: 4px dashed var(--accent); z-index: 45; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: var(--accent); pointer-events: none; }
+  .dropHint { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(232,84,107,.18); border: 4px dashed var(--accent); z-index: 45; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: var(--accent); pointer-events: none; }
 
   /* ════════ OHMY 스타일 ════════ */
   html { background: var(--night); }
@@ -583,7 +589,7 @@
   body[data-phase=decor] #editor .left { grid-template-columns: 1fr; }
   body[data-phase=decor] .zoombar label.row { display: none; }
   /* 크기 고르기 창 */
-  .layoutBox { width: min(760px, 100%); }
+  .layoutBox { width: 100%; max-width: 760px; }
   .layoutPick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
   @media (max-width: 560px) { .layoutPick { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 561px) { .layoutPick { grid-auto-flow: column; grid-template-rows: repeat(2, auto); } }
@@ -591,7 +597,7 @@
   .layoutPick button:hover, .layoutPick button:active { border-color: var(--text); transform: translateY(-2px); }
   #cancelFramePick { margin-top: 12px; }
   .layoutPick button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
-  .layoutPick canvas { height: clamp(95px, 19vh, 170px); width: auto; max-width: 100%; box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 2px; }
+  .layoutPick canvas { height: 150px; height: clamp(95px, 19vh, 170px); width: auto; max-width: 100%; box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 2px; }
   .layoutPick b { font-size: 16px; }
   .layoutPick em { font-style: normal; font-size: 12.5px; color: var(--muted); }
   /* 촬영 단계: 프레임 디자인은 숨기고 고른 크기만 */
@@ -628,7 +634,7 @@
       <div class="stage" id="stage">
         <video id="video" class="mirror" playsinline muted></video>
         <canvas id="liveCanvas" class="mirror" hidden></canvas>
-        <div class="msg" id="msg">카메라를 켜는 중… 브라우저에서 카메라 권한을 허용해 주세요.</div>
+        <div class="msg" id="msg">프레임을 불러오는 중입니다. 이 화면이 계속되면 Chrome을 업데이트하고 주소를 직접 열어 주세요.</div>
         <div class="shotno" id="shotno" hidden></div>
         <div class="count" id="count"></div>
         <div class="flash" id="flash"></div>
@@ -1064,7 +1070,7 @@ function newFrame(layout = "1x4") {
 }
 
 function computeSlots(f) {
-  if (f.slots?.length) return f.slots.map((r) => ({ ...r }));   // 캔바에서 올린 프레임: 그림의 빈자리
+  if (f.slots && f.slots.length) return f.slots.map((r) => ({ ...r }));   // 캔바에서 올린 프레임: 그림의 빈자리
   const L = LAYOUTS[f.layout], s = f.slot;
   const areaW = L.w - s.pad * 2, areaH = L.h - s.top - s.bottom;
   const w = (areaW - s.gap * (L.cols - 1)) / L.cols, h = (areaH - s.gap * (L.rows - 1)) / L.rows;
@@ -1135,11 +1141,22 @@ function starPath(ctx, cx, cy, rx, ry, n, inner) {
   }
   ctx.closePath();
 }
+// 구형 태블릿에서는 Canvas의 roundRect가 없어도 템플릿을 그릴 수 있어야 한다.
+function roundedPath(ctx, x, y, w, h, radius) {
+  if (ctx.roundRect) return ctx.roundRect(x, y, w, h, radius);
+  const r = Math.min(radius, w / 2, h / 2);
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
 function shapePath(ctx, shape, x, y, w, h, r = 0) {
   const cx = x + w / 2, cy = y + h / 2;
   ctx.beginPath();
   switch (shape) {
-    case "round": ctx.roundRect(x, y, w, h, Math.min(r || Math.min(w, h) * 0.15, w / 2, h / 2)); break;
+    case "round": roundedPath(ctx, x, y, w, h, Math.min(r || Math.min(w, h) * 0.15, w / 2, h / 2)); break;
     case "circle": ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, TAU); break;
     case "heart": heartPath(ctx, x, y, w, h); break;
     case "star": starPath(ctx, cx, cy + h * 0.04, w / 2, h / 2, 5, 0.45); break;
@@ -1204,7 +1221,7 @@ function drawBackground(ctx, f, W, H) {
     drawPattern(ctx, bg, W, H);
   } else if (bg.type === "image" && bg.image) {
     const img = asset(bg.image);
-    if (img) { ctx.globalAlpha = bg.imgOpacity ?? 1; drawCover(ctx, img, 0, 0, W, H); ctx.globalAlpha = 1; }
+    if (img) { ctx.globalAlpha = bg.imgOpacity == null ? 1 : bg.imgOpacity; drawCover(ctx, img, 0, 0, W, H); ctx.globalAlpha = 1; }
   }
   ctx.restore();
 }
@@ -1264,7 +1281,7 @@ function drawPattern(ctx, bg, W, H) {
     case "film": {
       const hw = W * 0.03, hh = W * 0.022, m = W * 0.015, step = hh * 2.4;
       for (let y = step / 2; y < H; y += step) {
-        ctx.beginPath(); ctx.roundRect(m, y, hw, hh, hh * 0.25); ctx.roundRect(W - m - hw, y, hw, hh, hh * 0.25); ctx.fill();
+        ctx.beginPath(); roundedPath(ctx, m, y, hw, hh, hh * 0.25); roundedPath(ctx, W - m - hw, y, hw, hh, hh * 0.25); ctx.fill();
       }
       break;
     }
@@ -1286,7 +1303,7 @@ function asset(src) {
 // 캔바 프레임처럼 큰 그림은 localStorage(약 5MB)를 금방 채우므로 IndexedDB에 두고, 프레임에는 "idb:열쇠"만 적어 둠
 const imgStore = (() => {
   let dbp;
-  const open = () => (dbp ||= new Promise((res, rej) => {
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
     const r = indexedDB.open("m4c-img", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("img");
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
@@ -1299,7 +1316,7 @@ const imgStore = (() => {
 })();
 const IDB_MIN = 150000;   // 이보다 긴 data: 그림은 IndexedDB로
 async function stashImage(src) {
-  if (!src?.startsWith("data:") || src.length < IDB_MIN) return src;
+  if (!src || !src.startsWith("data:") || src.length < IDB_MIN) return src;
   try {
     const key = "img-" + uid(), blob = await (await fetch(src)).blob();
     await imgStore.put(key, blob);
@@ -1308,7 +1325,7 @@ async function stashImage(src) {
   } catch { return src; }
 }
 async function unstashImage(src) {
-  if (!src?.startsWith("idb:")) return src;
+  if (!src || !src.startsWith("idb:")) return src;
   const b = await imgStore.get(src.slice(4)).catch(() => null);
   return b ? new Promise((r) => { const rd = new FileReader(); rd.onload = () => r(rd.result); rd.readAsDataURL(b); }) : null;
 }
@@ -1316,7 +1333,7 @@ async function unstashImage(src) {
 async function mapFrameImages(f, fn) {
   const g = clone(f);
   for (const el of g.elements) if (el.type === "image" && el.src) el.src = await fn(el.src);
-  if (g.bg?.image) g.bg.image = await fn(g.bg.image);
+  if (g.bg && g.bg.image) g.bg.image = await fn(g.bg.image);
   return g;
 }
 function drawCover(ctx, img, x, y, w, h) {
@@ -1358,7 +1375,7 @@ function todayStr() {
   const d = new Date();
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 }
-const resolveText = (t) => String(t ?? "").replaceAll("{date}", todayStr()).replaceAll("{year}", String(new Date().getFullYear()));
+const resolveText = (t) => String(t == null ? "" : t).replace(/\{date\}/g, todayStr()).replace(/\{year\}/g, String(new Date().getFullYear()));
 function textFont(el) { return `${el.italic ? "italic " : ""}${el.bold ? 800 : 400} ${el.size}px "${el.font}", "Pretendard", "Malgun Gothic", sans-serif`; }
 function textLayout(el) {
   mctx.font = textFont(el); mctx.letterSpacing = (el.spacing || 0) + "px";
@@ -1392,7 +1409,7 @@ function drawBubbleText(ctx, el) {
 }
 function drawElement(ctx, el) {
   ctx.save();
-  ctx.globalAlpha = el.opacity ?? 1;
+  ctx.globalAlpha = el.opacity == null ? 1 : el.opacity;
   ctx.translate(el.x, el.y); ctx.rotate(rad(el.rot || 0)); ctx.scale(el.flipX ? -1 : 1, el.flipY ? -1 : 1);
   if (el.shadow) { ctx.shadowColor = el.shadowC || "rgba(0,0,0,.35)"; ctx.shadowBlur = (el.size || el.w || 60) * 0.12; ctx.shadowOffsetY = (el.size || el.w || 60) * 0.04; }
   switch (el.type) {
@@ -1400,7 +1417,7 @@ function drawElement(ctx, el) {
       const t = textLayout(el);
       if (el.bgOn) {
         ctx.fillStyle = el.bgC || "#ffffff";
-        ctx.beginPath(); ctx.roundRect(-t.w / 2, -t.h / 2, t.w, t.h, Math.min(t.h / 2, el.size * 0.6)); ctx.fill();
+        ctx.beginPath(); roundedPath(ctx, -t.w / 2, -t.h / 2, t.w, t.h, Math.min(t.h / 2, el.size * 0.6)); ctx.fill();
         ctx.shadowColor = "transparent";
       }
       ctx.font = textFont(el); ctx.letterSpacing = (el.spacing || 0) + "px";
@@ -1476,7 +1493,7 @@ const PRESET_FILTERS = [
 ];
 const myFilters = () => store.get("m4c.filters", []);
 const allFilters = () => [...PRESET_FILTERS, ...myFilters()];
-const isPlainFilter = (f) => !f || (f.strength ?? 100) === 0 || ADJUST.every((a) => !f.params?.[a.k]);
+const isPlainFilter = (f) => !f || f.strength === 0 || ADJUST.every((a) => !f.params || !f.params[a.k]);
 
 /* WebGL로 픽셀마다 계산 (실시간 미리보기도 가볍게) */
 const FX = (() => {
@@ -1536,9 +1553,9 @@ const FX = (() => {
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    const p = filter?.params || {};
+    const p = (filter && filter.params) || {};
     for (const a of ADJUST) gl.uniform1f(U[a.k], (p[a.k] || 0) / (a.k === "exposure" ? 1 : a.k === "hue" ? 180 : 100));
-    gl.uniform2f(U.res, w, h); gl.uniform1f(U.seed, seed % 1000); gl.uniform1f(U.strength, (filter?.strength ?? 100) / 100);
+    gl.uniform2f(U.res, w, h); gl.uniform1f(U.seed, seed % 1000); gl.uniform1f(U.strength, (filter && filter.strength != null ? filter.strength : 100) / 100);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     return cv;
   };
@@ -1547,7 +1564,7 @@ const FX = (() => {
 const cropCv = document.createElement("canvas"), cropCtx = cropCv.getContext("2d");
 function drawFiltered(ctx, src, x, y, w, h, filter, seed = 1) {
   if (!FX || isPlainFilter(filter)) { drawCover(ctx, src, x, y, w, h); return; }
-  const k = Math.min(1, 1600 / Math.max(w, h)) * (ctx.getTransform?.().a || 1);
+  const k = Math.min(1, 1600 / Math.max(w, h)) * (ctx.getTransform ? ctx.getTransform().a : 1);
   cropCv.width = Math.max(1, Math.round(w * k)); cropCv.height = Math.max(1, Math.round(h * k));
   drawCover(cropCtx, src, 0, 0, cropCv.width, cropCv.height);
   ctx.drawImage(FX(cropCv, cropCv.width, cropCv.height, filter, seed), x, y, w, h);
@@ -1571,10 +1588,10 @@ function renderFrame(ctx, f, opt = {}) {
     }
     shapePath(ctx, sl.shape, s.x, s.y, s.w, s.h, sl.radius);
     ctx.clip();
-    const photo = opt.photos?.[i] || (opt.sample ? SAMPLES[i % SAMPLES.length] : null);
+    const photo = (opt.photos && opt.photos[i]) || (opt.sample ? SAMPLES[i % SAMPLES.length] : null);
     if (opt.transparent) ctx.clearRect(s0.x - 2, s0.y - 2, s0.w + 4, s0.h + 4);
     else if (photo) {
-      if (opt.photos?.[i]) drawFiltered(ctx, photo, s0.x, s0.y, s0.w, s0.h, opt.filter, i + 1);
+      if (opt.photos && opt.photos[i]) drawFiltered(ctx, photo, s0.x, s0.y, s0.w, s0.h, opt.filter, i + 1);
       else drawCover(ctx, photo, s0.x, s0.y, s0.w, s0.h);
     }
     else {
@@ -1769,9 +1786,16 @@ function renderFramePick() {
 let cameraRequest = 0;
 async function startCamera(deviceId) {
   if (!consentGiven) return;
+  $("startBtn").disabled = true;
+  $("msg").hidden = false;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("msg").textContent = "카메라를 지원하지 않는 환경이에요. Chrome에서 엽생네컷 HTTPS 주소를 직접 열어 주세요.";
+    return;
+  }
   const request = ++cameraRequest;
   if (booth.stream) booth.stream.getTracks().forEach((t) => t.stop());
-  $("msg").hidden = false; $("msg").textContent = "카메라를 켜는 중…";
+  booth.stream = null;
+  $("msg").textContent = "카메라를 켜는 중…";
   try {
     const v = deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { facingMode: booth.facing, width: { ideal: 1920 }, height: { ideal: 1080 } };
     const stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
@@ -1780,18 +1804,30 @@ async function startCamera(deviceId) {
     if (request !== cameraRequest) return;
     refreshLive();
     $("msg").hidden = true; $("startBtn").disabled = false;
-    await listCameras();
+    // 카메라 목록 조회가 제한되어도 이미 재생 중인 영상으로 촬영할 수 있다.
+    listCameras(stream).catch((error) => console.warn("카메라 목록 조회 실패", error));
   } catch (e) {
     if (request !== cameraRequest) return;
     console.error(e);
-    $("msg").textContent = "카메라를 열 수 없어요. 권한을 허용했는지, 다른 프로그램이 카메라를 쓰고 있지 않은지 확인해 주세요. (" + e.name + ")";
+    if (booth.stream) booth.stream.getTracks().forEach((track) => track.stop());
+    booth.stream = null;
+    video.srcObject = null;
+    const hints = {
+      NotAllowedError: "태블릿의 브라우저 앱 권한과 이 사이트의 카메라 권한을 모두 허용하고 새로고침해 주세요.",
+      NotFoundError: "카메라를 찾지 못했어요. 기본 카메라 앱에서 앞·뒤 카메라를 확인해 주세요.",
+      NotReadableError: "카메라를 사용하는 다른 앱을 닫고 앞·뒤 카메라 버튼을 다시 눌러 주세요.",
+    };
+    $("msg").textContent = (hints[e.name] || "카메라를 열 수 없어요. 브라우저를 다시 열어 주세요.") + " (" + e.name + ")";
     $("startBtn").disabled = true;
   }
 }
-async function listCameras() {
+async function listCameras(stream) {
+  if (!navigator.mediaDevices.enumerateDevices) return;
   const sel = $("cameraSel");
-  const cur = booth.stream?.getVideoTracks()[0]?.getSettings().deviceId;
+  const track = stream.getVideoTracks()[0];
+  const cur = track && track.getSettings && track.getSettings().deviceId;
   const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+  if (stream !== booth.stream) return;
   sel.innerHTML = "";
   devs.forEach((d, i) => { const o = new Option(d.label || `카메라 ${i + 1}`, d.deviceId); o.selected = d.deviceId === cur; sel.add(o); });
 }
@@ -1948,7 +1984,7 @@ async function runSequence(indices) {
 const canShoot = () => !sess.shootEnding && sess.phase !== "decor" && sess.phase !== "print";
 function setBoothControls(on) {
   const shoot = on && canShoot();
-  $("startBtn").disabled = !shoot; $("resetBtn").disabled = !shoot;
+  $("startBtn").disabled = !shoot || !booth.stream; $("resetBtn").disabled = !shoot;
   document.querySelectorAll(".thumb").forEach((t) => (t.disabled = !shoot));
   document.querySelectorAll("#framePick button").forEach((t) => (t.disabled = !on || sess.phase === "print" || sess.shootEnding));
 }
@@ -2087,7 +2123,7 @@ function renderFilterPick() {
   for (const f of allFilters()) {
     const b = document.createElement("button");
     b.className = "btn sm"; b.textContent = f.name;
-    b.setAttribute("aria-pressed", booth.filter?.id === f.id);
+    b.setAttribute("aria-pressed", (booth.filter && booth.filter.id) === f.id);
     b.onclick = () => setBoothFilter(f);
     box.appendChild(b);
   }
@@ -2096,7 +2132,7 @@ function renderFilterPick() {
   box.appendChild(add);
   const cur = booth.filter;
   $("fxEditBtn").hidden = !cur || cur.id === "none";
-  $("fxEditBtn").textContent = myFilters().some((x) => x.id === cur?.id) ? "이 필터 고치기" : "이 필터로 새로 만들기";
+  $("fxEditBtn").textContent = myFilters().some((x) => cur && x.id === cur.id) ? "이 필터 고치기" : "이 필터로 새로 만들기";
 }
 $("fxEditBtn").onclick = () => openFx(booth.filter);
 
@@ -2142,7 +2178,7 @@ function openFx(base) {
   const mine = base && myFilters().some((x) => x.id === base.id);
   fx.f = base ? clone(base) : { name: "", params: {}, strength: 100 };
   if (!mine) { fx.f.id = "f-" + uid(); fx.f.name = base && base.id !== "none" ? `${base.name} 변형` : ""; }
-  fx.f.strength ??= 100;
+  if (fx.f.strength == null) fx.f.strength = 100;
   fx.origin = fxSnap(); fx.isMine = mine;
   fx.hist = []; fx.fut = []; fx.tab = "basic"; fx.key = "exposure";
   fx.src = fxPreviewSource();
@@ -2188,9 +2224,9 @@ $("fxTabs").onclick = (e) => {
 $("fxTools").onclick = (e) => { const b = e.target.closest(".fxTool"); if (b) { fx.key = b.dataset.k; fxRefresh(); } };
 for (const [id, apply] of [["fxSlider", (v) => { const p = fx.f.params; v ? (p[fx.key] = v) : delete p[fx.key]; }], ["fxStrength", (v) => { fx.f.strength = v; }]]) {
   const el = $(id);
-  el.addEventListener("pointerdown", () => { fxBefore ??= fxSnap(); });
+  el.addEventListener("pointerdown", () => { if (fxBefore == null) fxBefore = fxSnap(); });
   el.addEventListener("input", () => {
-    fxBefore ??= fxSnap();
+    if (fxBefore == null) fxBefore = fxSnap();
     apply(parseFloat(el.value));
     const a = ADJUST.find((x) => x.k === fx.key);
     $("fxVal").textContent = fmtVal(a, fx.f.params[fx.key] || 0); $("fxStrVal").textContent = fx.f.strength + "%";
@@ -2289,15 +2325,15 @@ function fitScale() {
 }
 function sizeCanvas() {
   cv.width = W(); cv.height = H();
-  const s = ed.zoom ?? fitScale();
+  const s = ed.zoom == null ? fitScale() : ed.zoom;
   cv.style.width = W() * s + "px"; cv.style.height = H() * s + "px";
   $("zoomInfo").textContent = Math.round(s * 100) + "%";
   $("sizeInfo").textContent = `${W()}×${H()} · ${LAYOUTS[ed.frame.layout].sub}`;
   draw();
 }
 const viewScale = () => (cv.getBoundingClientRect().width / cv.width) || 1;
-$("zoomIn").onclick = () => { ed.zoom = Math.min(3, (ed.zoom ?? fitScale()) * 1.25); sizeCanvas(); };
-$("zoomOut").onclick = () => { ed.zoom = Math.max(0.1, (ed.zoom ?? fitScale()) / 1.25); sizeCanvas(); };
+$("zoomIn").onclick = () => { ed.zoom = Math.min(3, (ed.zoom == null ? fitScale() : ed.zoom) * 1.25); sizeCanvas(); };
+$("zoomOut").onclick = () => { ed.zoom = Math.max(0.1, (ed.zoom == null ? fitScale() : ed.zoom) / 1.25); sizeCanvas(); };
 $("zoomFit").onclick = () => { ed.zoom = null; sizeCanvas(); };
 window.addEventListener("resize", () => { if (!$("editor").hidden && ed.zoom == null) sizeCanvas(); });
 $("sampleChk").onchange = (e) => { ed.sample = e.target.checked; draw(); };
@@ -2405,7 +2441,7 @@ cv.addEventListener("pointermove", (e) => {
   const p = toCanvas(e);
   if (touches.has(e.pointerId)) touches.set(e.pointerId, p);
   if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) cancelLongPress();
-  if (ed.drag?.mode === "pinch") {
+  if (ed.drag && ed.drag.mode === "pinch") {
     if (touches.size < 2) return;
     const d = ed.drag, el = d.el, o = d.orig, pi = pinchInfo(), k = Math.max(0.05, pi.d / (d.d0 || 1));
     if (el.type === "text" || el.type === "emoji") el.size = Math.max(8, Math.round(o.size * k));
@@ -2460,7 +2496,7 @@ cv.addEventListener("pointermove", (e) => {
 function endDrag(e) {
   cancelLongPress();
   if (e) touches.delete(e.pointerId);
-  if (ed.drag?.mode === "pinch" && touches.size) return;
+  if (ed.drag && ed.drag.mode === "pinch" && touches.size) return;
   if (!ed.drag) return;
   const moved = ed.drag.moved;
   ed.drag = null; ed.guides = [];
@@ -2471,7 +2507,7 @@ cv.addEventListener("pointerup", endDrag);
 cv.addEventListener("pointercancel", endDrag);
 cv.addEventListener("dblclick", () => {
   const el = selEl();
-  if (el?.type === "text" || (el?.type === "shape" && isBubble(el.shape))) focusElText();
+  if (el && (el.type === "text" || (el.type === "shape" && isBubble(el.shape)))) focusElText();
 });
 
 /* 꾹 누르기(0.5초) 또는 오른쪽 클릭: 삭제·복제 메뉴 — 아이패드에서 쉽게 지우기 */
@@ -2493,7 +2529,7 @@ function fireLongPress() {
   if (d && d.el.id === id && d.mode === "move") { d.el.x = d.orig.x; d.el.y = d.orig.y; }
   ed.drag = null; ed.guides = [];
   ed.sel = id; refreshRight(); draw();
-  navigator.vibrate?.(30);
+  if (navigator.vibrate) navigator.vibrate(30);
   openElMenu(x, y);
 }
 function openElMenu(x, y) {
@@ -2550,7 +2586,7 @@ function reorder(dir) {
 /* 키보드 단축키 */
 document.addEventListener("keydown", (e) => {
   if ($("editor").hidden) return;
-  const tag = document.activeElement?.tagName;
+  const tag = document.activeElement && document.activeElement.tagName;
   const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
@@ -2580,7 +2616,7 @@ function addBubble(k) {
 }
 function focusElText() {
   ed.rightTab = "props"; refreshRight();
-  const t = document.querySelector('#rightPanel [data-k="text"]'); t?.focus(); t?.select();
+  const t = document.querySelector('#rightPanel [data-k="text"]'); if (t) { t.focus(); t.select(); }
 }
 function addSticker(it) {
   const k = W() * (it.size || 0.22) / Math.max(it.w, it.h);
@@ -2639,7 +2675,7 @@ function refreshLeftPanel() {
       p.innerHTML = `<h2>필터</h2><p class="hint">사진 분위기를 바꿔요. 누르면 캔버스에 바로 보여요.</p><div class="filterpick" id="edFilterPick"></div>`;
       for (const fl of allFilters()) {
         const b = document.createElement("button"); b.className = "btn"; b.textContent = fl.name;
-        b.setAttribute("aria-pressed", booth.filter?.id === fl.id);
+        b.setAttribute("aria-pressed", (booth.filter && booth.filter.id) === fl.id);
         b.onclick = () => { setBoothFilter(fl); refreshLeft(); draw(); };
         $("edFilterPick").appendChild(b);
       }
@@ -2736,7 +2772,7 @@ function refreshLeftPanel() {
         ${b.type === "gradient" ? rangeField("bg", "angle", "방향", 0, 360, 1, b.angle, "°") : ""}
         ${b.type === "pattern" ? `<h3>무늬</h3><div class="tilegrid" id="patGrid"></div>${rangeField("bg", "scale", "무늬 크기", 0.3, 3, 0.05, b.scale, "×")}` : ""}
         ${b.type === "image" ? `<div class="row" style="margin-top:12px"><button class="btn" id="bgImgBtn">이미지 고르기</button>${b.image ? '<button class="btn sm" id="bgImgClear">지우기</button>' : ""}</div>
-          ${rangeField("bg", "imgOpacity", "이미지 진하기", 0, 1, 0.01, b.imgOpacity ?? 1)}` : ""}
+          ${rangeField("bg", "imgOpacity", "이미지 진하기", 0, 1, 0.01, b.imgOpacity == null ? 1 : b.imgOpacity)}` : ""}
         <h3>빠른 조합</h3><div class="tilegrid" id="bgPresets"></div>`;
       bindSeg($("bgType"), (v) => { f.bg.type = v; commit(); refreshLeft(); draw(); });
       if (b.type === "pattern") {
@@ -2963,7 +2999,7 @@ function refreshRight() {
       ${selectField("el", "clip", "모양으로 자르기", { rect: "자르지 않음", round: "둥근 사각", circle: "원", heart: "하트", star: "별", arch: "아치", flower: "꽃" }, el.clip || "rect")}`;
   }
   html += `<h3>공통</h3>
-    ${rangeField("el", "opacity", "불투명도", 0, 1, 0.01, el.opacity ?? 1)}
+    ${rangeField("el", "opacity", "불투명도", 0, 1, 0.01, el.opacity == null ? 1 : el.opacity)}
     ${rangeField("el", "rot", "회전", -180, 180, 1, el.rot || 0, "°")}
     ${toggleField("el", "shadow", "그림자", el.shadow)}
     ${toggleField("el", "behind", "사진 뒤로 보내기", el.behind)}
@@ -3015,7 +3051,7 @@ function onPanelClick(e) {
   if (b.dataset.tog && el) { el[b.dataset.tog] = !el[b.dataset.tog]; commit(); refreshRight(); draw(); return; }
   if (b.dataset.set && el) { el[b.dataset.set] = b.dataset.v; commit(); refreshRight(); draw(); return; }
   const act = b.dataset.act; if (!act || !el) return;
-  ({
+  const actions = {
     flipX: () => mutateSel((x) => (x.flipX = !x.flipX)),
     flipY: () => mutateSel((x) => (x.flipY = !x.flipY)),
     centerX: () => mutateSel((x) => (x.x = Math.round(W() / 2))),
@@ -3023,7 +3059,8 @@ function onPanelClick(e) {
     up: () => reorder("up"), down: () => reorder("down"), front: () => reorder("front"), back: () => reorder("back"),
     bgremove: () => { const t = selEl(); openBgRemover(t.src, (src, cw, ch, ow, oh) => { t.w = Math.max(8, Math.round(t.w * cw / ow)); t.h = Math.max(8, Math.round(t.h * ch / oh)); t.src = src; commit(); refreshAll(); }); },
     dup: duplicateSel, lock: () => mutateSel((x) => (x.locked = !x.locked)), del: deleteSel,
-  })[act]?.();
+  };
+  if (actions[act]) actions[act]();
 }
 for (const id of ["leftPanel", "rightPanel"]) {
   $(id).addEventListener("input", onPanelInput);
@@ -3065,7 +3102,7 @@ async function shareFrames(frames, name) {
   const data = list.length === 1 ? { app: "엽생네컷", v: 1, frame: list[0] } : { app: "엽생네컷", v: 1, frames: list };
   const file = new File([JSON.stringify(data)], name.replace(/[\\/:*?"<>|]/g, "_"), { type: "application/json" });
   try {
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: "엽생네컷 프레임" }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "엽생네컷 프레임" }); return; }
   } catch (e) { if (e.name === "AbortError") return; }
   const u = URL.createObjectURL(file); download(u, file.name); setTimeout(() => URL.revokeObjectURL(u), 60000);
   toast("프레임 파일을 저장했어요. 받은 기기에서 '불러오기'로 열면 돼요.");
@@ -3086,7 +3123,7 @@ $("importFile").onchange = async (e) => {
   if (file.type.startsWith("image/")) return importCanva(file);
   try {
     const data = JSON.parse(await file.text()), raw = data.frames || [data.frame || data];
-    const ok = raw.filter((f) => LAYOUTS[f?.layout] && Array.isArray(f.elements));
+    const ok = raw.filter((f) => f && LAYOUTS[f.layout] && Array.isArray(f.elements));
     if (!ok.length) throw new Error("형식");
     let last = null; for (const f of ok) last = (await addToMyFrames(f)) || last;
     if (!last) return;
@@ -3151,7 +3188,7 @@ async function importCanva(file) {
 const customFonts = [];   // { family, name }
 const idb = (() => {
   let dbp;
-  const open = () => (dbp ||= new Promise((res, rej) => {
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
     const r = indexedDB.open("m4c", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("fonts", { keyPath: "family" });
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
@@ -3189,7 +3226,7 @@ async function addFontFile(file) {
   try { await idb.put({ family, data, size: file.size, added: Date.now() }); }
   catch { toast("글꼴을 저장하지 못했어요. 이번에만 쓸 수 있어요."); }
   const el = selEl();
-  if (el?.type === "text") { el.font = family; commit(); }
+  if (el && el.type === "text") { el.font = family; commit(); }
   toast(`'${family}' 글꼴을 추가했어요`);
   refreshAll();
 }
@@ -3250,7 +3287,7 @@ function openBgRemover(src, cb) {
   img.src = src;
 }
 const bgrClose = () => { $("bgrModal").hidden = true; bgr.orig = bgr.mask = null; bgr.undo = []; };
-const bgrPush = () => { bgr.undo.push({ m: bgr.mask.slice(), k: bgr.keep?.slice() || null }); if (bgr.undo.length > 25) bgr.undo.shift(); };
+const bgrPush = () => { bgr.undo.push({ m: bgr.mask.slice(), k: bgr.keep ? bgr.keep.slice() : null }); if (bgr.undo.length > 25) bgr.undo.shift(); };
 
 /* AI 누끼: 모델이 준 확률 지도를 사진 크기로 늘려 투명도에 반영 */
 let aiMod = null;
@@ -3259,7 +3296,7 @@ async function bgrAI(job, label) {
   st.textContent = `${label}… (처음 한 번은 AI를 불러오느라 조금 걸려요)`;
   $("bgrStage").style.cursor = "progress";
   try {
-    aiMod ||= await loadAI();
+    if (!aiMod) aiMod = await loadAI();
     const m = await job(aiMod);
     st.textContent = before;
     return upsampleMask(m);
@@ -3446,7 +3483,7 @@ document.addEventListener("keydown", (e) => {
 
 /* 편집기에 파일 끌어다 놓기: 이미지 → 스티커, 글꼴 → 내 글꼴 */
 let dragDepth = 0;
-const isFileDrag = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+const isFileDrag = (e) => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes("Files");
 document.addEventListener("dragenter", (e) => { if ($("editor").hidden || !isFileDrag(e)) return; dragDepth++; $("dropHint").hidden = false; });
 document.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("dropHint").hidden = true; } });
 document.addEventListener("dragover", (e) => { if (!$("editor").hidden && isFileDrag(e)) e.preventDefault(); });
@@ -3476,7 +3513,7 @@ function applyKiosk(on) {
   kioskArm();
 }
 function setKiosk(on) {
-  if (on) kiosk.defaults = { frameId: booth.frame.id, draft: !!booth.frame._draft, filter: booth.filter?.id || "none", bgId: booth.bgId || "off" };
+  if (on) kiosk.defaults = { frameId: booth.frame.id, draft: !!booth.frame._draft, filter: (booth.filter && booth.filter.id) || "none", bgId: booth.bgId || "off" };
   store.set("m4c.kiosk", { on, idle: kiosk.idle, ...(on ? kiosk.defaults : {}) });
   applyKiosk(on);
   // 켜면 첫 학생부터 동의 → 촬영 3분 → 꾸미기 3분, 끄면 시간 제한 없이
@@ -3500,7 +3537,7 @@ function nextPerson(auto, quiet) {
   if (d) {
     const f = d.draft ? store.get("m4c.draft", null) : allFrames().find((x) => x.id === d.frameId);
     if (f) boothSetFrame(d.draft ? { ...f, _draft: true } : f);
-    if (booth.filter?.id !== d.filter) setBoothFilter(allFilters().find((x) => x.id === d.filter) || PRESET_FILTERS[0]);
+    if ((booth.filter && booth.filter.id) !== d.filter) setBoothFilter(allFilters().find((x) => x.id === d.filter) || PRESET_FILTERS[0]);
     const bg = BOOTH_BGS.find((x) => x.id === d.bgId);
     if (bg && booth.bgId !== d.bgId && bg.id !== "image") setBoothBg(bg);
   }
@@ -3652,7 +3689,8 @@ const DECOR_STEPS = [
 function showStep(i) {
   ed.step = Math.max(0, Math.min(DECOR_STEPS.length - 1, i));
   ed.leftTab = DECOR_STEPS[ed.step].k; ed.sel = null;
-  (ed.seen ||= new Set()).add(ed.step);
+  if (!ed.seen) ed.seen = new Set();
+  ed.seen.add(ed.step);
   const box = $("stepList"); box.innerHTML = "";
   DECOR_STEPS.forEach((st, k) => {
     const b = document.createElement("button"), done = ed.seen.has(k);
@@ -3750,7 +3788,7 @@ $("consentOk").onclick = () => {
   $("consentModal").hidden = true;
   consentGiven = true;
   setPhase("shoot");
-  if (navigator.mediaDevices?.getUserMedia) startCamera();
+  startCamera();
 };
 
 // 사용법 안내: 넘기면서 보기
@@ -3768,7 +3806,7 @@ function closeGuide() { $("guideModal").hidden = true; updateLimitPill(); }
 // 선택 카드와 저장 파일은 같은 프레임과 사진 좌표로 그린다.
 function openLayout() {
   const box = $("layoutPick");
-  box.replaceChildren();
+  box.textContent = "";
   if (!consentGiven) $("consentModal").hidden = true;
   for (const f of BOOTH_FRAMES) {
     const b = document.createElement("button");
@@ -3906,7 +3944,7 @@ renderBgPick();
 { const id = store.get("m4c.boothFilter", "none"); booth.filter = clone(allFilters().find((f) => f.id === id) || PRESET_FILTERS[0]); renderFilterPick(); refreshLive(); }
 loadFonts();
 // 새로고침해도 학생 모드는 그대로
-{ const k = store.get("m4c.kiosk", null); if (k) { kiosk.idle = k.idle ?? 90; if (k.on) { kiosk.defaults = k; applyKiosk(true); } } resetSession(); }
+{ const k = store.get("m4c.kiosk", null); if (k) { kiosk.idle = k.idle == null ? 90 : k.idle; if (k.on) { kiosk.defaults = k; applyKiosk(true); } } resetSession(); }
 openLayout();
 // 홈 화면 앱·오프라인 사용 (웹 주소로 열었을 때만)
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
@@ -3916,11 +3954,11 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     hand(reg.waiting);
     reg.addEventListener("updatefound", () => {
       const w = reg.installing;
-      w?.addEventListener("statechange", () => { if (w.state === "installed") hand(w); });
+      if (w) w.addEventListener("statechange", () => { if (w.state === "installed") hand(w); });
     });
   }).catch(() => {});
 }
-if (!navigator.mediaDevices?.getUserMedia) $("msg").textContent = "이 브라우저는 카메라를 지원하지 않아요. Chrome이나 Edge로 열어 주세요.";
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) $("msg").textContent = "이 브라우저는 카메라를 지원하지 않아요. Chrome이나 Edge로 열어 주세요.";
 else $("msg").textContent = "개인정보 동의 후 카메라가 켜져요.";
 })();
 </script>
